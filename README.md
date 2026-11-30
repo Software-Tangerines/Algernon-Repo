@@ -1,4 +1,5 @@
-![tangerines logo](file:///C:/Users/BSini/OneDrive%20-%20University%20of%20Idaho/College%20Year%202/CS%203383/tangerine.png)
+<img width="100" height="100" alt="tangerine" src="https://github.com/user-attachments/assets/c4d3a66e-3a84-4ff3-8382-175a7ec8995b" />
+
 # Algernon
 Developed by Studio Tangerines. Written using Unity.
 
