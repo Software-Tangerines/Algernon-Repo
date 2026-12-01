@@ -342,10 +342,10 @@ MonoBehaviour:
   - {fileID: 53277815, guid: 93335e6d5c4ad4a12ab1014e4e73a714, type: 3}
   - {fileID: -1859733777, guid: 93335e6d5c4ad4a12ab1014e4e73a714, type: 3}
   - {fileID: -1600778389, guid: 93335e6d5c4ad4a12ab1014e4e73a714, type: 3}
-  seed: 234
-  width: 20
+  seed: 342342
+  width: 30
   height: 20
-  difficulty: 1
+  difficulty: 3
   reserveCount: 4
   reserveSpacing: 4
 --- !u!1001 &887704817
