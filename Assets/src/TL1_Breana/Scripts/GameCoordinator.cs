@@ -4,13 +4,18 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
+/// <summary>
+/// The session and level coordinator (F1). Owns the session state machine, runs the per-frame level loop,
+/// and connects the other features through the Contracts interfaces. One instance survives scene loads.
+/// </summary>
 public class GameCoordinator : MonoBehaviour
 {
+    /// <summary>The single surviving coordinator. Use this to call it from other scripts.</summary>
     public static GameCoordinator Instance { get; private set; }
     private const string GameplayScene = "MVP";
     private const string MenuScene = "Menu";
 
-    //The coordinator owns the machine and its helpers (composition, per your class diagram)
+    //The coordinator owns the machine and its helpers (composition, per the class diagram)
     private readonly SessionMachine sessionMachine = new SessionMachine();
     private readonly LevelCatalogue catalogue = new LevelCatalogue();
     private readonly RunTimer timer = new RunTimer();
@@ -30,17 +35,24 @@ public class GameCoordinator : MonoBehaviour
 
     // ---------- Outputs ----------
 
-    //Read-only view of the state; there is no second copy, it always asks the machine
+    /// <summary>The current session state, read from the session machine.</summary>
     public SessionState State => sessionMachine.State;
 
+    /// <summary>Settings of the level being played (maze size, hazards, distortions, time limit, cheese).</summary>
     public LevelConfig CurrentLevel => currentLevel;
+
+    /// <summary>Statistics for the current run: elapsed time, deaths and levels cleared. Reset by StartRun.</summary>
     public RunStatistics Statistics => statistics;
 
     // ---------- Events ----------
 
-    //Other features subscribe; fired later with e.g. OnLevelStarted?.Invoke();
+    /// <summary>Fires exactly once per LevelLoading → Playing transition.</summary>
     public event Action OnLevelStarted;
+
+    /// <summary>Fires exactly once per Playing → Won or Playing → Lost transition.</summary>
     public event Action OnLevelEnded;
+
+    /// <summary>Fires exactly once when the run reaches RunComplete or is aborted with AbortRun.</summary>
     public event Action OnRunEnded;
 
     // ---------- Unity lifecycle ----------
@@ -135,6 +147,9 @@ public class GameCoordinator : MonoBehaviour
 
     // ---------- Inputs ----------
 
+    /// <summary>Starts a new run at the given level: resets statistics, moves to LevelLoading and loads the gameplay scene.</summary>
+    /// <param name="startingLevelIndex">0-based level index; must be inside the level catalogue.</param>
+    /// <remarks>An invalid index, or a state that can't move to LevelLoading, logs exactly one error and changes nothing.</remarks>
     public void StartRun(int startingLevelIndex)
     {
         if (!catalogue.IsValidIndex(startingLevelIndex))
@@ -153,7 +168,9 @@ public class GameCoordinator : MonoBehaviour
         SceneManager.LoadScene(GameplayScene);
     }
 
-    // Reloads the current level. BeginLevel resets the timer, rules and features once the scene has loaded.
+    /// <summary>Reloads the current level with a fresh timer, rules and features (→ LevelLoading → Playing).</summary>
+    /// <remarks>Valid from Playing, Paused, Won or Lost. Otherwise logs a warning and changes nothing,
+    /// so a second call in the same frame is ignored.</remarks>
     public void RestartLevel()
     {
         if (!sessionMachine.TransitionTo(SessionState.LevelLoading))
@@ -166,6 +183,8 @@ public class GameCoordinator : MonoBehaviour
         SceneManager.LoadScene(GameplayScene);
     }
 
+    /// <summary>Counts the level as cleared, then loads the next level, or ends the run (RunComplete) after the last one.</summary>
+    /// <exception cref="InvalidOperationException">Thrown when State is not Won.</exception>
     public void AdvanceLevel()
     {
         //Check for errors / invalid indexes
@@ -194,6 +213,9 @@ public class GameCoordinator : MonoBehaviour
         Debug.Log($"Run complete: {statistics.LevelsCleared} levels cleared in {statistics.ElapsedTime:F1}s");
     }
 
+    /// <summary>Pauses or resumes the level: stops or restarts the timer, rules, hazards, player input and camera effects.</summary>
+    /// <param name="paused">True: Playing → Paused. False: Paused → Playing.</param>
+    /// <remarks>Calling it from any other state logs a warning and changes nothing.</remarks>
     public void Pause(bool paused)
     {
         if(paused)
@@ -222,7 +244,8 @@ public class GameCoordinator : MonoBehaviour
         }
     }
 
-    // Ends the run from any state except Boot and returns to the menu.
+    /// <summary>Ends the run, fires OnRunEnded and returns to the menu scene. Called during loading, the level never starts.</summary>
+    /// <remarks>Logs a warning and does nothing from Boot or from a state that can't move to Menu.</remarks>
     public void AbortRun()
     {
         if (State == SessionState.Boot || (!sessionMachine.TransitionTo(SessionState.Menu)))
@@ -236,7 +259,7 @@ public class GameCoordinator : MonoBehaviour
         SceneManager.LoadScene(MenuScene);
     }
 
-    // TEMPORARY: keyboard shortcuts until TL3's death screen buttons exist (IHud.OnRetryPressed / OnQuitPressed)
+    // TEMPORARY: Temporary function for testing out code
     private void HandleDebugKeys()
     {
         if (Keyboard.current == null)
