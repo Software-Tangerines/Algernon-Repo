@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Algernon - Breana Sinipete Session Manager </title>
+        <link rel="stylesheet" href="styles.css" />
+    </head>
+  <div class="container">
+            <div class="info-section">
+                <h1>Session Manager</h1>
+			<TABLE><TR><TD>
+                <div class="rating">
+                    <span class="stars">★★★★★</span>
+                    <span class="reviews">(50000 reviews)</span>
+                </div>
+
+                <p><strong>Author:</strong> Breana Sinipete</p>
+
+                <p class="price">$100 dolla</p>
+
+                <p><strong>Version:</strong> 1.0</p>
+				
+		    </TD><TD>
+			<TD>
+            <div class="video-section">
+                <video width="400" height="240" controls autoplay muted>
+                    <source src="./prefab_demo.mp4" type="video/mp4" />
+                    Your browser does not support the video tag.
+                </video>
+            </div>			
+			</TD></TR></TABLE>
+                <p>
+                    <b>Description:</b>
+                    This prefab allows you to navigate through the different states of menu &rarr; level &rarr; win/lose &rarr; next level &rarr; run complete, in the videogame Algernon.
+                </p>
+
+                <p>The Session Manager Prefab includes the following:</p>
+                <ul>
+                    <li>Session Manager Prefab</li>
+                    <li>Helper classes listed above</li>
+                    <li>All null stubs and interfaces located in Contracts/</li>
+                    <li>Game Coordinator Script</li>
+
+                </ul>
+
+                <p>
+                    <b>Features:</b>
+                </p>
+                <ul>
+                        <li>Start a whole run with one line of code: <code>GameCoordinator.Instance.StartRun(0);</code></li>
+                        <li>Built-in pause, restart, next level and quit to menu</li>
+                        <li>3 levels with timers, win/lose rules and run statistics</li>
+                        <li>Automatically finds the player cheese and camera in the scene, and will still run if one is missing</li>
+                </ul>
+
+                <p>
+                    <b>Setup Instructions:</b>
+                    <ol>
+                        <li>Install the Input System package (Window → Package Manager).</li>
+                        <li>Add scenes named <b>Menu</b> and <b>MVP</b> to the build list (File → Build Profiles).</li>
+                        <li>Drag the SessionManager prefab into the Menu scene.</li>
+                        <li>Point your Play button's On Click at <code>MainMenuController.OnPlayButtonPressed</code>.</li>
+                    </ol>
+                </p>
+
+                <p>
+                    <b>Requirements:</b> 
+                    <ul>
+                        <li>
+                            Unity 6 (6000.5.9f1) or later
+                        </li>
+                        <li>
+                            Scenes named <b>MVP</b> and <b>Menu</b>
+                        </li>
+                    </ul>
+                </p>
+            </div>
+        </div>
+
+</html>
