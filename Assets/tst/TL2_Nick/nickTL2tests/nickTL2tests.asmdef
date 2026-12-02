@@ -2,8 +2,8 @@
     "name": "nickTL2tests",
     "rootNamespace": "",
     "references": [
-        "UnityEngine.TestRunner",
-        "nickTL2assembly"
+        "nickTL2assembly",
+        "nickScriptTests"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
