@@ -14,7 +14,7 @@ public class MazeData {
     public int Height;
 
     // 2d array with type class Cell for maze itself
-    private Cell[,] Grid;
+    public Cell[,] Grid;
 
     // both spawn and exit for the maze
     public Vector2Int spawnCell;
