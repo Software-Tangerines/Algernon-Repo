@@ -38,8 +38,6 @@
                 <p>The Session Manager Prefab includes the following:</p>
                 <ul>
                     <li>Session Manager Prefab</li>
-                    <li>Helper classes listed above</li>
-                    <li>All null stubs and interfaces located in Contracts/</li>
                     <li>Game Coordinator Script</li>
 
                 </ul>
@@ -58,9 +56,11 @@
                     <b>Setup Instructions:</b>
                     <ol>
                         <li>Install the Input System package (Window → Package Manager).</li>
+                        <li>Have the Assets/src/TL1_Breana/Scripts/ folder. SessionMachine, RunTimer, LevelCatalogue, LevelRule and its rules is needed to compile.</li>
+                        <li>Have the Contracts/ folder.</li>
                         <li>Add scenes named <b>Menu</b> and <b>MVP</b> to the build list (File → Build Profiles).</li>
                         <li>Drag the SessionManager prefab into the Menu scene.</li>
-                        <li>Point your Play button's On Click at <code>MainMenuController.OnPlayButtonPressed</code>.</li>
+                        <li>Point your Play button's On Click at <code>MainMenuController.OnPlayButtonPressed</code> in the MainMenuController object.</li>
                     </ol>
                 </p>
 

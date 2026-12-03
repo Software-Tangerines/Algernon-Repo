@@ -118,24 +118,6 @@ public class GameCoordinator : MonoBehaviour
         }  
     }
 
-    // Ends the level with the rules' verdict: change state, stop the level, tell listeners.
-    private void EndLevel(RuleVerdict verdict)
-    {
-        // 1. Win -> Won, Lose -> Lost
-        bool won = verdict == RuleVerdict.Win;
-        // 2. Ask the session machine for that transition
-        sessionMachine.TransitionTo(won ? SessionState.Won : SessionState.Lost);
-        if (!won)
-        {
-            statistics.Deaths++;
-        }
-        // 3. Stop hazards and the player's input
-        hazards.SetActive(false);
-        player.EnableInput(false);
-        // 4. Fire OnLevelEnded with the matching LevelResult
-        OnLevelEnded?.Invoke();
-    }
-
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         // Only the surviving coordinator reacts, and only when a level is waiting to load
@@ -166,6 +148,34 @@ public class GameCoordinator : MonoBehaviour
         statistics = default;
         currentLevelIndex = startingLevelIndex;
         SceneManager.LoadScene(GameplayScene);
+    }
+
+    // Runs once the gameplay scene has loaded: find features, configure the level, then start playing.
+    private void BeginLevel()
+    {
+        FindFeatures();
+
+        currentLevel = catalogue.Resolve(currentLevelIndex);
+        Debug.Log($"Level {currentLevelIndex +1} of {catalogue.Count} started: " +
+            $"{currentLevel.MazeWidth}x{currentLevel.MazeHeight} maze, " +
+            $"{currentLevel.TimeLimitSeconds}s, {currentLevel.PuzzlesRequired} cheese");
+        timer.Reset(currentLevel.TimeLimitSeconds);
+        BuildRules();
+
+        puzzles.ResetPuzzles();
+        hazards.ResetHazards();
+        hazards.SetActive(true);
+        player.SpawnAt(maze.CellToWorld(maze.SpawnCell));
+        player.EnableInput(true);
+
+        view.LoadSchedule(currentLevelIndex);
+        if(player is Component playerComponent)
+        {
+            view.BindFollowTarget(playerComponent.transform);
+        }
+
+        sessionMachine.TransitionTo(SessionState.Playing);
+        OnLevelStarted?.Invoke();
     }
 
     /// <summary>Reloads the current level with a fresh timer, rules and features (→ LevelLoading → Playing).</summary>
@@ -211,6 +221,24 @@ public class GameCoordinator : MonoBehaviour
         player.EnableInput(false);
         OnRunEnded?.Invoke();
         Debug.Log($"Run complete: {statistics.LevelsCleared} levels cleared in {statistics.ElapsedTime:F1}s");
+    }
+
+     // Ends the level with the rules' verdict: change state, stop the level, tell listeners.
+    private void EndLevel(RuleVerdict verdict)
+    {
+        // 1. Win -> Won, Lose -> Lost
+        bool won = verdict == RuleVerdict.Win;
+        // 2. Ask the session machine for that transition
+        sessionMachine.TransitionTo(won ? SessionState.Won : SessionState.Lost);
+        if (!won)
+        {
+            statistics.Deaths++;
+        }
+        // 3. Stop hazards and the player's input
+        hazards.SetActive(false);
+        player.EnableInput(false);
+        // 4. Fire OnLevelEnded with the matching LevelResult
+        OnLevelEnded?.Invoke();
     }
 
     /// <summary>Pauses or resumes the level: stops or restarts the timer, rules, hazards, player input and camera effects.</summary>
@@ -259,6 +287,40 @@ public class GameCoordinator : MonoBehaviour
         SceneManager.LoadScene(MenuScene);
     }
 
+    // ---------- Level setup ----------
+
+    // Cheese levels: lose rules first so a loss wins a same-frame tie, then the exit.
+    private void BuildRules()
+    {
+        activeRules.Clear();
+        activeRules.Add(new NoDeathRule());
+        activeRules.Add(new TimedSurvivalRule());
+        activeRules.Add(new ReachExitRule(maze.ExitCell));
+    }
+
+    // Swap each Null stand-in for a real feature if one exists in the loaded scene.
+    private void FindFeatures()
+    {
+        maze = FindFeature(maze);
+        player = FindFeature(player);
+        puzzles = FindFeature(puzzles);
+        hazards = FindFeature(hazards);
+        view = FindFeature(view);
+        hud = FindFeature(hud);
+    }
+
+    private static T FindFeature<T>(T fallback) where T : class
+    {
+        foreach (MonoBehaviour behaviour in FindObjectsByType<MonoBehaviour>())
+        {
+            if (behaviour is T feature)
+            {
+                return feature;
+            }
+        }
+        return fallback;
+    }
+
     // TEMPORARY: Temporary function for testing out code
     private void HandleDebugKeys()
     {
@@ -296,65 +358,5 @@ public class GameCoordinator : MonoBehaviour
         
     }
 
-    // ---------- Level setup ----------
-
-    // Runs once the gameplay scene has loaded: find features, configure the level, then start playing.
-    private void BeginLevel()
-    {
-        FindFeatures();
-
-        currentLevel = catalogue.Resolve(currentLevelIndex);
-        Debug.Log($"Level {currentLevelIndex +1} of {catalogue.Count} started: " +
-            $"{currentLevel.MazeWidth}x{currentLevel.MazeHeight} maze, " +
-            $"{currentLevel.TimeLimitSeconds}s, {currentLevel.PuzzlesRequired} cheese");
-        timer.Reset(currentLevel.TimeLimitSeconds);
-        BuildRules();
-
-        puzzles.ResetPuzzles();
-        hazards.ResetHazards();
-        hazards.SetActive(true);
-        player.SpawnAt(maze.CellToWorld(maze.SpawnCell));
-        player.EnableInput(true);
-
-        view.LoadSchedule(currentLevelIndex);
-        if(player is Component playerComponent)
-        {
-            view.BindFollowTarget(playerComponent.transform);
-        }
-
-        sessionMachine.TransitionTo(SessionState.Playing);
-        OnLevelStarted?.Invoke();
-    }
-
-    // Cheese levels: lose rules first so a loss wins a same-frame tie, then the exit.
-    private void BuildRules()
-    {
-        activeRules.Clear();
-        activeRules.Add(new NoDeathRule());
-        activeRules.Add(new TimedSurvivalRule());
-        activeRules.Add(new ReachExitRule(maze.ExitCell));
-    }
-
-    // Swap each Null stand-in for a real feature if one exists in the loaded scene.
-    private void FindFeatures()
-    {
-        maze = FindFeature(maze);
-        player = FindFeature(player);
-        puzzles = FindFeature(puzzles);
-        hazards = FindFeature(hazards);
-        view = FindFeature(view);
-        hud = FindFeature(hud);
-    }
-
-    private static T FindFeature<T>(T fallback) where T : class
-    {
-        foreach (MonoBehaviour behaviour in FindObjectsByType<MonoBehaviour>())
-        {
-            if (behaviour is T feature)
-            {
-                return feature;
-            }
-        }
-        return fallback;
-    }
+    
 }
