@@ -94,6 +94,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: TL6_GavinAssembly::AudioManager
   walkingAudioSource: {fileID: 704005420242966569}
   walkingSound: {fileID: 8300000, guid: c13a6e5c4347d3448be94439c4eeb69e, type: 3}
+  buttonClickSound: {fileID: 8300000, guid: bf0c00c5a17615a4c87c3950eee5c685, type: 3}
+  buttonHoverSound: {fileID: 8300000, guid: bf0c00c5a17615a4c87c3950eee5c685, type: 3}
+  leverSound: {fileID: 8300000, guid: bf0c00c5a17615a4c87c3950eee5c685, type: 3}
 --- !u!82 &704005420242966569
 AudioSource:
   m_ObjectHideFlags: 0

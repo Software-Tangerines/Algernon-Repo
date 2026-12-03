@@ -23,12 +23,21 @@ public class PlayerManager : MonoBehaviour, IPlayerCharacter
 
     public bool IsAlive => data.currentState != PlayerState.Dead;
     public bool CanMove => controlsEnabled && data.currentState == PlayerState.Alive;
+    private AudioManager audioManager;
     /*
     previous implementation of the players current cell.
     public Vector2Int CurrentCell => Vector2Int.RoundToInt(transform.position);
     */
     public void SpawnAt(Vector3 worldPosition) => transform.position = worldPosition;
-    public void Kill(DeathCause cause) => data.currentState = PlayerState.Dead;
+    public void Kill(DeathCause cause)
+    {
+        if (data.currentState == PlayerState.Dead)
+            return;
+
+        data.currentState = PlayerState.Dead;
+        if (audioManager != null)
+            audioManager.PlayDeathSound();
+    }
     public void EnableInput(bool enabled)
     {
         controlsEnabled = enabled;
@@ -68,6 +77,7 @@ private void Update()
     private void Awake()
 {
     data.position = transform.position;
+        audioManager = GetComponentInChildren<AudioManager>();
 
     if (healthUI != null)
         healthUI.UpdateHealth(data.health);
@@ -116,6 +126,9 @@ public void TakeDamage(int amount)
     if (amount <= 0)
         return;
 
+    if (audioManager != null)
+        audioManager.PlayHurtSound();
+
     data.health = Mathf.Max(0, data.health - amount);
 
     if (healthUI != null)
@@ -126,6 +139,8 @@ public void TakeDamage(int amount)
     if (data.health == 0)
     {
         data.currentState = PlayerState.Dead;
+        if (audioManager != null)
+            audioManager.PlayDeathSound();
         Debug.Log("Player died!");
         // RestartScene();
     }

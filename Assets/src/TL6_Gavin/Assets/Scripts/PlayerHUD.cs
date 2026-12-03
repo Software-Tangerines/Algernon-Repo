@@ -28,6 +28,11 @@ public class PlayerHUD : MonoBehaviour, IHud
     public event Action OnQuitPressed;
 
     private GameCoordinator coordinator;
+    private AudioManager audioManager;
+    private PlayerMovement playerMovement;
+    private RectTransform[] inversionTargets;
+    private Quaternion[] normalInversionRotations;
+    private bool showStaticBindingState;
     private int cheeseCount = 0;
 
     private HashSet<SpriteRenderer> collectedCheeses =
@@ -37,8 +42,26 @@ public class PlayerHUD : MonoBehaviour, IHud
 
     private void Start()
     {
+        if (player != null)
+        {
+            audioManager = player.GetComponentInChildren<AudioManager>();
+            playerMovement = player.GetComponent<PlayerMovement>();
+        }
+
         if (clock == null)
             Debug.LogError("PlayerHUD: assign the Clock TMP_Text field in the Inspector.", this);
+
+        InitializeInversionTargets();
+        if (playerMovement == null)
+        {
+            Debug.LogError("PlayerHUD: PlayerMovement was not found on the assigned Player.", this);
+        }
+        else
+        {
+            showStaticBindingState = !playerMovement.InvertedDispatchWorks;
+            playerMovement.InversionChanged += HandleInversionChanged;
+            HandleInversionChanged(playerMovement.IsInverted);
+        }
 
         if (pausePanel != null)
             pausePanel.SetActive(false);
@@ -71,12 +94,69 @@ public class PlayerHUD : MonoBehaviour, IHud
 
     private void OnDestroy()
     {
+        if (playerMovement != null)
+            playerMovement.InversionChanged -= HandleInversionChanged;
+
         if (coordinator != null)
             coordinator.OnLevelEnded -= HandleLevelEnded;
     }
 
+    private void InitializeInversionTargets()
+    {
+        List<RectTransform> targets = new List<RectTransform>();
+
+        if (player != null && player.healthUI != null &&
+            player.healthUI.healthImage != null)
+        {
+            targets.Add(player.healthUI.healthImage.rectTransform);
+        }
+
+        if (healthText != null)
+            targets.Add(healthText.rectTransform);
+        if (clock != null)
+            targets.Add(clock.rectTransform);
+        if (cheeseText != null)
+            targets.Add(cheeseText.rectTransform);
+
+        inversionTargets = targets.ToArray();
+        normalInversionRotations = new Quaternion[inversionTargets.Length];
+
+        for (int i = 0; i < inversionTargets.Length; i++)
+        {
+            RectTransform target = inversionTargets[i];
+            SetPivotKeepingPosition(target, new Vector2(0.5f, 0.5f));
+            normalInversionRotations[i] = target.localRotation;
+        }
+    }
+
+    private static void SetPivotKeepingPosition(RectTransform target, Vector2 pivot)
+    {
+        Vector3 positionOffset = target.pivot - pivot;
+        positionOffset.Scale(target.rect.size);
+        target.position -= target.TransformVector(positionOffset);
+        target.pivot = pivot;
+    }
+
+    private void HandleInversionChanged(bool inverted)
+    {
+        bool flipHud = inverted || showStaticBindingState;
+        Quaternion flip = Quaternion.Euler(0f, 0f, 180f);
+        for (int i = 0; i < inversionTargets.Length; i++)
+        {
+            if (inversionTargets[i] != null)
+            {
+                inversionTargets[i].localRotation = flipHud
+                    ? normalInversionRotations[i] * flip
+                    : normalInversionRotations[i];
+            }
+        }
+    }
+
     public void SetTimer(float secondsRemaining)
     {
+        if (audioManager != null)
+            audioManager.UpdateClock(secondsRemaining);
+
         if (clock == null)
             return;
 
@@ -86,6 +166,9 @@ public class PlayerHUD : MonoBehaviour, IHud
 
     public void ShowPause(bool paused)
     {
+        if (audioManager != null)
+            audioManager.SetClockPaused(paused);
+
         if (pausePanel != null)
             pausePanel.SetActive(paused);
         if (pauseOverlay != null)
@@ -147,6 +230,12 @@ public class PlayerHUD : MonoBehaviour, IHud
             return;
 
         bool lost = coordinator.State == SessionState.Lost;
+        if (pausePanel != null)
+            pausePanel.SetActive(false);
+        if (optionsPanel != null)
+            optionsPanel.SetActive(false);
+        if (pauseOverlay != null)
+            pauseOverlay.gameObject.SetActive(false);
         if (lostPanel != null)
             lostPanel.SetActive(lost);
         if (deathOverlay != null)
@@ -194,11 +283,10 @@ public class PlayerHUD : MonoBehaviour, IHud
                 // Play squeak independently of the walking AudioSource
                 if (cheeseSqueak != null)
                 {
-                    AudioSource.PlayClipAtPoint(
-                        cheeseSqueak,
-                        player.transform.position,
-                        1f
-                    );
+                    if (audioManager != null)
+                        audioManager.PlayCheeseSound(cheeseSqueak);
+                    else
+                        Debug.LogError("PlayerHUD: AudioManager was not found for the cheese sound.", this);
                 }
             }
         }

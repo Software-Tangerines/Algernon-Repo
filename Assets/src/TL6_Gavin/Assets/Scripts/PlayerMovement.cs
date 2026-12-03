@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -13,8 +14,21 @@ public class PlayerMovement : MonoBehaviour
     private Rigidbody2D rb;
     private PlayerManager playerManager;
     private Vector2 movement;
+    private bool controlsInverted;
+    private bool invertedDispatchWorks;
 
     private InputTransformer currentTransformer = new NormalInputTransformer();
+
+    public bool IsInverted => controlsInverted;
+    public bool InvertedDispatchWorks => invertedDispatchWorks;
+    public event Action<bool> InversionChanged;
+
+    void Awake()
+    {
+        InputTransformer probe = new InvertedInputTransformer();
+        invertedDispatchWorks =
+            probe.TransformMovement(Vector2.right) == Vector2.left;
+    }
 
     void Start()
     {
@@ -83,16 +97,13 @@ public class PlayerMovement : MonoBehaviour
 
     public void ToggleControls()
     {
-        if (currentTransformer is InvertedInputTransformer)
-        {
-            currentTransformer = new NormalInputTransformer();
-            Debug.Log("Normal Movement");
-        }
-        else
-        {
-            currentTransformer = new InvertedInputTransformer();
-            Debug.Log("Movement Inverted");
-        }
+        controlsInverted = !controlsInverted;
+        currentTransformer = controlsInverted
+            ? new InvertedInputTransformer()
+            : new NormalInputTransformer();
+
+        Debug.Log(controlsInverted ? "Movement Inverted" : "Normal Movement");
+        InversionChanged?.Invoke(controlsInverted);
     }
 
     void FixedUpdate()
