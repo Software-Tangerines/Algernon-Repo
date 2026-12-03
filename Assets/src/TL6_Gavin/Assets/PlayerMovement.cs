@@ -11,6 +11,7 @@ public class PlayerMovement : MonoBehaviour
     public VirtualJoystick joystick; // optional, assign for touch controls
 
     private Rigidbody2D rb;
+    private PlayerManager playerManager;
     private Vector2 movement;
 
     private InputTransformer currentTransformer = new NormalInputTransformer();
@@ -18,6 +19,14 @@ public class PlayerMovement : MonoBehaviour
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        playerManager = GetComponent<PlayerManager>();
+
+        if (rb == null || playerManager == null)
+        {
+            Debug.LogError("PlayerMovement requires a Rigidbody2D and PlayerManager on the same GameObject.", this);
+            enabled = false;
+            return;
+        }
 
         // Find AudioManager on this player if it wasn't assigned in Inspector
         if (audioManager == null)
@@ -27,6 +36,14 @@ public class PlayerMovement : MonoBehaviour
     void Update()
     {
         movement = Vector2.zero;
+        if (!playerManager.CanMove)
+        {
+            if (audioManager != null)
+                audioManager.PlayWalkingSound(movement);
+
+            animator.SetFloat("Speed", 0f);
+            return;
+        }
 
         // Keyboard
         var keyboard = Keyboard.current;
@@ -80,6 +97,12 @@ public class PlayerMovement : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (!playerManager.CanMove)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
         rb.MovePosition(rb.position + movement * moveSpeed * Time.fixedDeltaTime);
     }
 }
