@@ -1,0 +1,35 @@
+# Week of (12/7) Pair Programming Session
+
+**Date:** 12-6-2026  
+**Start / end time:** HH:MM – HH:MM  
+**Participants:** Breana Sinipete, Nick Howard, Blake Hardy, Xavier Dahlstet, Gavin Wolff  
+**Branch:** `Algernon-repo/`  
+
+---
+
+## 1. Task Details
+
+**Task:**
+> Integrate level progression into our Algernon game.
+
+**Definition of done for this session:**
+> The videogame is able to progress levels, each with different properties.
+
+**Tools needed for task**
+- Unity 6 (6000.5.9fl)
+- Algernon-Repo from Software-Tangerines 
+---
+
+## 4. Decisions made by members
+
+| Who | What | What changed | 
+|----------|-----|--|
+| Breana | Level Progression | Automatic level change when won is reached |
+| Breana | Player input | Connected gamecoordinator script to TL6 input |
+
+---
+
+## 6. Outcome  
+**Accomplished:**
+-
+---
