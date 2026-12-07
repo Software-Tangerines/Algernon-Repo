@@ -24,7 +24,8 @@
 
 | Who | What | What changed | 
 |----------|-----|--|
-|          |     |
+| Breana | Level Progression | Automatic level change when won is reached |
+| Breana | Player input | Connected gamecoordinator script to TL6 input |
 
 ---
 
