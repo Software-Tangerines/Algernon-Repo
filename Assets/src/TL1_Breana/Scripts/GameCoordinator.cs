@@ -77,6 +77,7 @@ public class GameCoordinator : MonoBehaviour
 
     private void OnEnable() => SceneManager.sceneLoaded += OnSceneLoaded;
     private void OnDisable() => SceneManager.sceneLoaded -= OnSceneLoaded;
+    private void OnDestroy() => UnhookHud();
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private void Start()
@@ -348,8 +349,30 @@ public class GameCoordinator : MonoBehaviour
         puzzles = FindFeature(puzzles);
         hazards = FindFeature(hazards);
         view = FindFeature(view);
-        hud = FindFeature(hud);
+
+        // The HUD is recreated with each scene, so move the button handlers from the old one to the new one
+        UnhookHud();
+        hud = FindFeature<IHud>(new NullHud());
+        HookHud();
     }
+
+    // Buttons on the HUD drive the same commands as the debug keys.
+    private void HookHud()
+    {
+        hud.OnStartPressed += HandleStartPressed;
+        hud.OnRetryPressed += RestartLevel;
+        hud.OnQuitPressed += AbortRun;
+    }
+
+    private void UnhookHud()
+    {
+        hud.OnStartPressed -= HandleStartPressed;
+        hud.OnRetryPressed -= RestartLevel;
+        hud.OnQuitPressed -= AbortRun;
+    }
+
+    // Start needs a level index, so it can't subscribe StartRun directly.
+    private void HandleStartPressed() => StartRun(0);
 
     private static T FindFeature<T>(T fallback) where T : class
     {
