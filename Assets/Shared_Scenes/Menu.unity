@@ -884,6 +884,10 @@ PrefabInstance:
       propertyPath: menuToHide
       value: 
       objectReference: {fileID: 697736928}
+    - target: {fileID: 1877318962618066739, guid: 97c983fb0e49db1478dcee07baab065b, type: 3}
+      propertyPath: m_DataSource
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4515585309833447803, guid: 97c983fb0e49db1478dcee07baab065b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 10.58379
