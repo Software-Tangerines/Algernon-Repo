@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -24,6 +25,12 @@ public class GameCoordinator : MonoBehaviour
     private int currentLevelIndex;
     private LevelConfig currentLevel;
     private RunStatistics statistics;
+
+    /// <summary>Seconds to stay on the Won state before moving to the next level.</summary>
+    [SerializeField] private float winDelaySeconds = 2f;
+    /// <summary>Seconds to stay on the RunComplete state before returning to the menu.</summary>
+    [SerializeField] private float runCompleteDelaySeconds = 4f;
+    private Coroutine pendingAdvance;
 
     //Other features: Null stand-ins until a real implementation is found in the loaded scene
     private IMazeQuery maze = new NullMaze();
@@ -221,6 +228,17 @@ public class GameCoordinator : MonoBehaviour
         player.EnableInput(false);
         OnRunEnded?.Invoke();
         Debug.Log($"Run complete: {statistics.LevelsCleared} levels cleared in {statistics.ElapsedTime:F1}s");
+        StartCoroutine(ReturnToMenuAfterDelay());
+    }
+
+    // After the run is complete, wait, then go back to the menu. OnRunEnded already fired in AdvanceLevel.
+    private IEnumerator ReturnToMenuAfterDelay()
+    {
+        yield return new WaitForSecondsRealtime(runCompleteDelaySeconds);
+        if (State == SessionState.RunComplete && sessionMachine.TransitionTo(SessionState.Menu))
+        {
+            SceneManager.LoadScene(MenuScene);
+        }
     }
 
      // Ends the level with the rules' verdict: change state, stop the level, tell listeners.
@@ -239,6 +257,26 @@ public class GameCoordinator : MonoBehaviour
         player.EnableInput(false);
         // 4. Fire OnLevelEnded with the matching LevelResult
         OnLevelEnded?.Invoke();
+        // 5. On a win, move on to the next level after a short delay
+        if (won)
+        {
+            if (pendingAdvance != null)
+            {
+                StopCoroutine(pendingAdvance);
+            }
+            pendingAdvance = StartCoroutine(AdvanceAfterDelay());
+        }
+    }
+
+    // Waits on the Won state, then advances, unless the player already left Won (R, M or N pressed).
+    private IEnumerator AdvanceAfterDelay()
+    {
+        yield return new WaitForSecondsRealtime(winDelaySeconds);
+        pendingAdvance = null;
+        if (State == SessionState.Won)
+        {
+            AdvanceLevel();
+        }
     }
 
     /// <summary>Pauses or resumes the level: stops or restarts the timer, rules, hazards, player input and camera effects.</summary>
@@ -276,6 +314,7 @@ public class GameCoordinator : MonoBehaviour
     /// <remarks>Logs a warning and does nothing from Boot or from a state that can't move to Menu.</remarks>
     public void AbortRun()
     {
+        bool runAlreadyEnded = State == SessionState.RunComplete;   // OnRunEnded already fired in AdvanceLevel
         if (State == SessionState.Boot || (!sessionMachine.TransitionTo(SessionState.Menu)))
         {
             Debug.LogWarning($"AbortRun: nothing to abort from {State}");
@@ -283,7 +322,10 @@ public class GameCoordinator : MonoBehaviour
         }
         hazards.SetActive(false);
         player.EnableInput(false);
-        OnRunEnded?.Invoke();
+        if (!runAlreadyEnded)
+        {
+            OnRunEnded?.Invoke();
+        }
         SceneManager.LoadScene(MenuScene);
     }
 
