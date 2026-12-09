@@ -129,6 +129,16 @@ public class SessionMachineTests
         Assert.IsTrue(machine.TransitionTo(SessionState.Menu));
     }
 
+    // 9b. The Won screen can quit straight to the menu
+    [Test]
+    public void Won_ToMenu_Succeeds()
+    {
+        var machine = MachineIn(SessionState.Won);
+
+        Assert.IsTrue(machine.TransitionTo(SessionState.Menu));
+        Assert.AreEqual(SessionState.Menu, machine.State);
+    }
+
     // 10. Transitioning to the state you're already in is rejected
     [Test]
     public void SameState_IsRejected()

@@ -13,7 +13,7 @@ public class SessionMachine
         { SessionState.LevelLoading, new HashSet<SessionState> { SessionState.Playing, SessionState.Menu } },
         { SessionState.Playing,      new HashSet<SessionState> { SessionState.Paused, SessionState.Won, SessionState.Lost, SessionState.LevelLoading, SessionState.Menu } },
         { SessionState.Paused,       new HashSet<SessionState> { SessionState.Playing, SessionState.LevelLoading, SessionState.Menu } },
-        { SessionState.Won,          new HashSet<SessionState> { SessionState.LevelLoading, SessionState.RunComplete } },
+        { SessionState.Won,          new HashSet<SessionState> { SessionState.LevelLoading, SessionState.RunComplete, SessionState.Menu } },
         { SessionState.Lost,         new HashSet<SessionState> { SessionState.LevelLoading, SessionState.Menu } },
         { SessionState.RunComplete,  new HashSet<SessionState> { SessionState.Menu } },
     };

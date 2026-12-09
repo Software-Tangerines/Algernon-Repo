@@ -51,6 +51,12 @@ public class GameCoordinator : MonoBehaviour
     /// <summary>Statistics for the current run: elapsed time, deaths and levels cleared. Reset by StartRun.</summary>
     public RunStatistics Statistics => statistics;
 
+    /// <summary>0-based index of the level being played.</summary>
+    public int CurrentLevelIndex => currentLevelIndex;
+
+    /// <summary>Number of levels in the run.</summary>
+    public int LevelCount => catalogue.Count;
+
     // ---------- Events ----------
 
     /// <summary>Fires exactly once per LevelLoading → Playing transition.</summary>
@@ -249,8 +255,14 @@ public class GameCoordinator : MonoBehaviour
         bool won = verdict == RuleVerdict.Win;
         // 2. Ask the session machine for that transition
         sessionMachine.TransitionTo(won ? SessionState.Won : SessionState.Lost);
-        if (!won)
+        if (won)
         {
+            // Every cheese had to be collected to open the exit
+            statistics.PuzzlesSolved += currentLevel.PuzzlesRequired;
+        }
+        else if (!player.IsAlive)
+        {
+            // Only an actual death counts; running out of time is a loss but not a death
             statistics.Deaths++;
         }
         // 3. Stop hazards and the player's input
@@ -344,11 +356,12 @@ public class GameCoordinator : MonoBehaviour
     // Swap each Null stand-in for a real feature if one exists in the loaded scene.
     private void FindFeatures()
     {
-        maze = FindFeature(maze);
-        player = FindFeature(player);
-        puzzles = FindFeature(puzzles);
-        hazards = FindFeature(hazards);
-        view = FindFeature(view);
+        // A feature missing from this scene falls back to a fresh Null stand-in, never the last scene's destroyed object
+        maze = FindFeature<IMazeQuery>(new NullMaze());
+        player = FindFeature<IPlayerCharacter>(new NullPlayer());
+        puzzles = FindFeature<IPuzzleSystem>(new NullPuzzles());
+        hazards = FindFeature<IHazardSystem>(new NullHazards());
+        view = FindFeature<IViewDirector>(new NullView());
 
         // The HUD is recreated with each scene, so move the button handlers from the old one to the new one
         UnhookHud();
@@ -401,10 +414,6 @@ public class GameCoordinator : MonoBehaviour
         if (Keyboard.current.mKey.wasPressedThisFrame)
         {
             AbortRun();
-        }
-        if (Keyboard.current.nKey.wasPressedThisFrame)
-        {
-            AdvanceLevel();
         }
         //pause is created by TL6
         
