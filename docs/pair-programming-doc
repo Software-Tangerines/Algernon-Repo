@@ -1,7 +1,6 @@
 # Week of (12/7) Pair Programming Session
 
-**Date:** 12-6-2026  
-**Start / end time:** HH:MM – HH:MM  
+**Date:** 12-9-2026  
 **Participants:** Breana Sinipete, Nick Howard, Blake Hardy, Xavier Dahlstet, Gavin Wolff  
 **Branch:** `Algernon-repo/`  
 
@@ -20,16 +19,18 @@
 - Algernon-Repo from Software-Tangerines 
 ---
 
-## 4. Decisions made by members
+## 2. Decisions made by members
 
-| Who | What | What changed | 
-|----------|-----|--|
-| Breana | Level Progression | Automatic level change when won is reached |
-| Breana | Player input | Connected gamecoordinator script to TL6 input |
+| Who | When | What | What changed | 
+|----------|--|-----|--|
+| Breana | 12/6/2026 | Level Progression | Automatic level change when won is reached |
+| Breana | 12/6/2026 | Player input | Connected gamecoordinator script to TL6 input |
+| Breana | 12/8/2026 | Level Progression | "Last" level returns to menu |
 
 ---
 
-## 6. Outcome  
-**Accomplished:**
--
+## 3. Outcome  
+**Changes Revised by other members**
+- [X] Breana - Revised by: Breana
+- [X] **Programmer - Revised by: 
 ---
