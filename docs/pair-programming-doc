@@ -26,11 +26,22 @@
 | Breana | 12/6/2026 | Level Progression | Automatic level change when won is reached |
 | Breana | 12/6/2026 | Player input | Connected gamecoordinator script to TL6 input |
 | Breana | 12/8/2026 | Level Progression | "Last" level returns to menu |
+| Gavin | 12/9/2026 | Level completion UI | Button-free next-level and final-win overlays |
+| Gavin | 12/9/2026 | Level control effects | Added timed inversion and randomized WASD effects by level |
+| Gavin | 12/9/2026 | Level win audio | Play the assigned win sound when a level is won, before automatic advancement |
 
 ---
 
 ## 3. Outcome  
 **Changes Revised by other members**
-- [X] Breana - Revised by: Breana
-- [X] **Programmer - Revised by: 
----
+- [X] Breana - Revised by: Breana, Gavin
+- [X] Gavin - Revised by: Gavin
+
+**Level progression updates**
+- Winning a level displays the gray next-level overlay or green final-win overlay, then automatically advances after the existing two-second delay. The third win completes the run and returns to the menu after four seconds.
+- The MVP scene's `AudioManager` plays its assigned `Win.mp3` clip on the `OnLevelEnded` win event, before the next level loads.
+- Control effects run on a 30-second cycle: 10 seconds normal, followed by up to 20 seconds of an effect.
+  - Level 1 uses inversion only.
+  - Level 2 can choose randomized WASD instead of inversion during its final minute; Level 3 can choose it throughout. Each eligible effect window has a 40% chance of randomized WASD, otherwise controls invert.
+  - Inversion has a 15% recovery roll every 3 seconds. Randomized WASD lasts at most 10 seconds, with a 10% recovery roll every 3 seconds; recovery leaves controls normal until the next cycle.
+  - Level 3 also has a 5% chance every 10 seconds to reshuffle WASD each second for ten seconds, then return to the current cycle's controls.

@@ -3,6 +3,9 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using System.Collections.Generic;
+#if UNITY_EDITOR
+using UnityEngine.InputSystem;
+#endif
 
 public class PlayerHUD : MonoBehaviour, IHud
 {
@@ -10,6 +13,7 @@ public class PlayerHUD : MonoBehaviour, IHud
     public TMP_Text healthText;
     public TMP_Text cheeseText;
     public TMP_Text clock;
+    public float RemainingTimeSeconds { get; private set; } = float.PositiveInfinity;
 
     [Header("Level UI")]
     [SerializeField] private GameObject pausePanel;
@@ -19,6 +23,8 @@ public class PlayerHUD : MonoBehaviour, IHud
     [SerializeField] private GameObject lostPanel;
     [SerializeField] private Image deathOverlay;
     [SerializeField, Range(0f, 1f)] private float deathOverlayOpacity = 0.2f;
+    [SerializeField] private GameObject nextLevelPanel;
+    [SerializeField] private GameObject winPanel;
 
     [Header("Cheese Audio")]
     public AudioClip cheeseSqueak;
@@ -75,6 +81,12 @@ public class PlayerHUD : MonoBehaviour, IHud
         }
         if (lostPanel != null)
             lostPanel.SetActive(false);
+        if (nextLevelPanel != null)
+            nextLevelPanel.SetActive(false);
+        if (winPanel != null)
+            winPanel.SetActive(false);
+        if (nextLevelPanel == null || winPanel == null)
+            Debug.LogError("PlayerHUD: assign the Next Level and Win panel references in the Inspector.", this);
         if (deathOverlay != null)
         {
             deathOverlay.color = new Color(1f, 0f, 0f, deathOverlayOpacity);
@@ -154,6 +166,8 @@ public class PlayerHUD : MonoBehaviour, IHud
 
     public void SetTimer(float secondsRemaining)
     {
+        RemainingTimeSeconds = secondsRemaining;
+
         if (audioManager != null)
             audioManager.UpdateClock(secondsRemaining);
 
@@ -230,6 +244,7 @@ public class PlayerHUD : MonoBehaviour, IHud
             return;
 
         bool lost = coordinator.State == SessionState.Lost;
+        bool won = coordinator.State == SessionState.Won;
         if (pausePanel != null)
             pausePanel.SetActive(false);
         if (optionsPanel != null)
@@ -240,10 +255,40 @@ public class PlayerHUD : MonoBehaviour, IHud
             lostPanel.SetActive(lost);
         if (deathOverlay != null)
             deathOverlay.gameObject.SetActive(lost);
+        bool finalLevel = coordinator.CurrentLevelIndex == coordinator.LevelCount - 1;
+        if (nextLevelPanel != null)
+            nextLevelPanel.SetActive(won && !finalLevel);
+        if (winPanel != null)
+            winPanel.SetActive(won && finalLevel);
     }
+
+#if UNITY_EDITOR
+    private void HandleCompletionPanelPreview()
+    {
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null)
+            return;
+
+        if (keyboard.f8Key.wasPressedThisFrame)
+            ShowCompletionPanelPreview(nextLevelPanel, winPanel);
+        else if (keyboard.f9Key.wasPressedThisFrame)
+            ShowCompletionPanelPreview(winPanel, nextLevelPanel);
+    }
+
+    private static void ShowCompletionPanelPreview(GameObject panelToShow, GameObject panelToHide)
+    {
+        if (panelToHide != null)
+            panelToHide.SetActive(false);
+        if (panelToShow != null)
+            panelToShow.SetActive(true);
+    }
+#endif
 
     private void Update()
     {
+#if UNITY_EDITOR
+        HandleCompletionPanelPreview();
+#endif
         if (player == null)
             return;
 
@@ -289,6 +334,7 @@ public class PlayerHUD : MonoBehaviour, IHud
                         Debug.LogError("PlayerHUD: AudioManager was not found for the cheese sound.", this);
                 }
             }
+
         }
     }
 
