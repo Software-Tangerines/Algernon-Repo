@@ -13,16 +13,18 @@ public class CollisionTests
     private Rigidbody2D rb;
     private Tile wallTile;
 
-    private Vector2 startPosition = new Vector2(0.5f, 0.5f);
+    private const float TestWorldOffset = 10000f;
+    private Vector2 startPosition = new Vector2(TestWorldOffset + 0.5f, TestWorldOffset + 0.5f);
 
     [UnitySetUp]
     public IEnumerator Setup()
     {
         gridObject = new GameObject("Test Grid");
+        gridObject.transform.position = new Vector3(TestWorldOffset, TestWorldOffset, 0f);
         Grid grid = gridObject.AddComponent<Grid>();
 
         GameObject tilemapObject = new GameObject("Test Tilemap");
-        tilemapObject.transform.SetParent(gridObject.transform);
+        tilemapObject.transform.SetParent(gridObject.transform, false);
 
         tilemap = tilemapObject.AddComponent<Tilemap>();
         tilemapObject.AddComponent<TilemapRenderer>();
@@ -82,7 +84,7 @@ public class CollisionTests
 
         yield return MovePlayer(Vector2.right);
 
-        Assert.Less(rb.position.x, 1f);
+        Assert.Less(rb.position.x, startPosition.x + 0.5f);
     }
 
     [UnityTest]
@@ -92,7 +94,7 @@ public class CollisionTests
 
         yield return MovePlayer(Vector2.left);
 
-        Assert.Greater(rb.position.x, 0f);
+        Assert.Greater(rb.position.x, startPosition.x - 0.5f);
     }
 
     [UnityTest]
@@ -102,7 +104,7 @@ public class CollisionTests
 
         yield return MovePlayer(Vector2.up);
 
-        Assert.Less(rb.position.y, 1f);
+        Assert.Less(rb.position.y, startPosition.y + 0.5f);
     }
 
     [UnityTest]
@@ -112,7 +114,7 @@ public class CollisionTests
 
         yield return MovePlayer(Vector2.down);
 
-        Assert.Greater(rb.position.y, 0f);
+        Assert.Greater(rb.position.y, startPosition.y - 0.5f);
     }
 
     [UnityTest]

@@ -14,6 +14,27 @@ If a teammate changes how pause or the per-frame tick works, these fail and say 
 */
 public class F5PauseTests
 {
+    [Test]
+    public void Rotation_RampsBetweenTiltsAlongTheShorterArc()
+    {
+        var pipeline = new ViewEffectPipeline();
+        var scheduler = new DistortionScheduler(pipeline, rampSeconds: 1f);
+        scheduler.Apply(DistortionID.Rotation, 0.125f);
+        scheduler.Tick(0.125f);
+
+        scheduler.Apply(DistortionID.Rotation, 0.875f);
+        scheduler.Tick(0.125f);
+
+        Assert.That(
+            pipeline.Find(DistortionID.Rotation).Current,
+            Is.EqualTo(0f).Within(1e-4f));
+
+        scheduler.Tick(0.125f);
+        Assert.That(
+            pipeline.Find(DistortionID.Rotation).Current,
+            Is.EqualTo(0.875f).Within(1e-4f));
+    }
+
     // While time is frozen the schedule clock and the ramps must not move at all.
     [Test]
     public void Paused_ScheduleClockAndRampsDoNotAdvance()

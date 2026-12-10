@@ -7,7 +7,7 @@ put it in the gameplay scene, and it is found automatically at each level start.
 ## Interfaces
 | Interface | Feature | Implemented by | Status |
 |---|---|---|---|
-| `IMazeQuery` | F2 Maze | — | `NullMaze` in use |
+| `IMazeQuery` | F2 Maze | `GeneratedMaze` (generated levels 2–3; level-one fallback coordinates) | `NullMaze` when the scene has no maze |
 | `IPlayerCharacter` | F7 Player | `PlayerManager` (TL6) | ✅ connected |
 | `IPuzzleSystem` | F3 Puzzles / cheese | `PuzzleTestLevel` (TL2) | ✅ connected |
 | `IHazardSystem` | F4 Hazards | — | `NullHazards` in use |
@@ -15,6 +15,10 @@ put it in the gameplay scene, and it is found automatically at each level start.
 | `IHud` | F6 HUD & menus | — (branch `f6-hud-menus-audio`) | `NullHud` in use |
 
 Every member is documented with `///` comments; hover over it in your editor to read them.
+
+Generated levels use the optional `IGeneratedMaze` and `ILevelPuzzleSetup` capabilities to initialize the maze and place puzzle elements before play begins. Levels 2–3 keep gate levers and pressure plates reachable from spawn; levers open a maze passage, pressure plates clear spikes, and collecting all cheese alone unlocks the exit.
+
+Level 3 passes its generated maze bounds to `IViewDirector.InitializeMazeFog`, which initializes TL4's fog grid without reframing the camera. Its level schedule enables fog of war, revealing cells around the player as they explore.
 
 ## Connecting your feature (3 steps)
 1. **Reference the assembly** — if your folder has an Assembly Definition: select it →

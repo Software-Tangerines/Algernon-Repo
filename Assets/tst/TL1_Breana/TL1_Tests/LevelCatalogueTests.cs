@@ -55,6 +55,35 @@ public class LevelCatalogueTests
         }
     }
 
+    [Test]
+    public void DefaultCatalogue_GeneratedLevelsAreThreeCellsLargerPerDimension()
+    {
+        var catalogue = new LevelCatalogue();
+
+        Assert.AreEqual(16, catalogue.Resolve(1).MazeWidth);
+        Assert.AreEqual(16, catalogue.Resolve(1).MazeHeight);
+        Assert.AreEqual(20, catalogue.Resolve(2).MazeWidth);
+        Assert.AreEqual(20, catalogue.Resolve(2).MazeHeight);
+    }
+
+    [Test]
+    public void DefaultCatalogue_LevelTwoRequiresSixCheeses()
+    {
+        var catalogue = new LevelCatalogue();
+
+        Assert.AreEqual(6, catalogue.Resolve(1).PuzzlesRequired);
+    }
+
+    [Test]
+    public void DefaultCatalogue_UsesConfiguredTimeLimits()
+    {
+        var catalogue = new LevelCatalogue();
+
+        Assert.AreEqual(120f, catalogue.Resolve(0).TimeLimitSeconds);
+        Assert.AreEqual(150f, catalogue.Resolve(1).TimeLimitSeconds);
+        Assert.AreEqual(210f, catalogue.Resolve(2).TimeLimitSeconds);
+    }
+
     // Custom catalogues are copied, not shared
     [Test]
     public void CustomCatalogue_CopiesList()

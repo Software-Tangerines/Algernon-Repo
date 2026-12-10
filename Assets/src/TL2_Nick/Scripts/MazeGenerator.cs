@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.Tilemaps;
-using System.Collections.Generic;
 using System;
 
 // the 'brains' of the operation, high level instructions
@@ -9,18 +8,27 @@ namespace Algernon.Maze {
 
 public class MazeGenerator {
 
-    public MazeData Generate(MazeConfig config, Tilemap tilemap, Sprite[] sprites, int reserveCount, int reserveSpacing) {
+    private const int LevelThreeExtraPassages = 12;
+
+    public MazeData Generate(MazeConfig config, Tilemap tilemap, Sprite[] sprites) {
+        if (config == null)
+            throw new ArgumentNullException(nameof(config));
+        if (config.Width <= 0 || config.Height <= 0)
+            throw new ArgumentOutOfRangeException(nameof(config), "Maze dimensions must be positive.");
+        if (tilemap == null)
+            throw new ArgumentNullException(nameof(tilemap));
+        if (sprites == null || sprites.Length < 16)
+            throw new ArgumentException("Sixteen wall-mask sprites are required.", nameof(sprites));
+        for (int i = 0; i < 16; i++) {
+            if (sprites[i] == null)
+                throw new ArgumentException($"Wall-mask sprite {i} is not assigned.", nameof(sprites));
+        }
+
         System.Random seed = new System.Random(config.Seed);
         MazeData maze = new MazeData(config);
 
-        ReservedCoords rc = new ReservedCoords(maze, config.Seed);
-        List<Vector2Int> reserved;
-
-        // hardcoding rbt rn cause i can't be bothered
-        // RBTalgo algo = new RBTalgo();
         AlgoSelect algo;
 
-        // braided and prims algo could be swtiched diffiuclty wise, its debatable
         if (config.Diff == 1)
             algo = new BraidedAlgo();
         else if (config.Diff == 2)
@@ -28,27 +36,24 @@ public class MazeGenerator {
         else if (config.Diff == 3)
             algo = new RBTalgo();
         else
-            throw new Exception("Difficulty from 1-3, ints only");
+            throw new ArgumentOutOfRangeException(nameof(config.Diff), config.Diff, "Difficulty must be from 1 to 3.");
 
-        // carve
         algo.Carve(maze, seed);
-        // post process only matters when braided algo goes, IMPLEMENT LATER
         algo.PostProcess(maze, seed);
 
-        // place spawn and exit
+        if (config.Diff == 3)
+            maze.OpenRandomPassages(LevelThreeExtraPassages, seed);
+
+        if (maze.ReachableCellsFrom(Vector2Int.zero).Count != maze.Width * maze.Height)
+            throw new InvalidOperationException("Generated maze contains unreachable cells.");
+
         MazeData.placeSpawnExit(maze, seed);
 
-        // solvability
         if (MazeData.solvable(maze, maze.spawnCell, maze.exitCell))
-            Debug.Log("good luck");
+            Debug.Log("Maze generated with a reachable exit.");
         else
-            throw new Exception("Maze no solvable");
+            throw new InvalidOperationException("Generated maze has no path from spawn to exit.");
 
-        // reserved coords for cheese/puzzles
-        reserved = rc.Reserve(reserveCount, reserveSpacing);
-
-
-        // render maze
         MazeRenderer rend = new MazeRenderer();
         rend.Build(maze, tilemap, sprites);
 

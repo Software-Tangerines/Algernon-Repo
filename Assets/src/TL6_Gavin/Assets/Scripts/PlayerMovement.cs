@@ -104,8 +104,6 @@ public class PlayerMovement : MonoBehaviour
             if (keyboard.sKey.isPressed) movement += wasdDirections[2];
             if (keyboard.dKey.isPressed) movement += wasdDirections[3];
 
-            if (keyboard.spaceKey.wasPressedThisFrame)
-                ToggleControls();
         }
 
         // Touch joystick
@@ -129,11 +127,6 @@ public class PlayerMovement : MonoBehaviour
             float angle = Mathf.Atan2(movement.y, movement.x) * Mathf.Rad2Deg - 90f;
             transform.rotation = Quaternion.Euler(0, 0, angle);
         }
-    }
-
-    public void ToggleControls()
-    {
-        SetControlsInverted(!controlsInverted);
     }
 
     private void SetControlsInverted(bool inverted)

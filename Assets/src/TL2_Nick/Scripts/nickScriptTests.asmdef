@@ -2,7 +2,8 @@
     "name": "nickScriptTests",
     "rootNamespace": "",
     "references": [
-        "GUID:82bb7885c84b846e9b8b8891eca4187c"
+        "GUID:82bb7885c84b846e9b8b8891eca4187c",
+        "GUID:30f4c72bfba48b04ab9f0e46a8b39b32"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

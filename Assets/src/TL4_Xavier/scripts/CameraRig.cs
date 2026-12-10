@@ -162,6 +162,9 @@ public class CameraRig
 
     private void TickShake(float dt)
     {
+        if (dt == 0f)
+            return;
+
         float envelope = 0f;
         for (int i = shakes.Count - 1; i >= 0; i--)
         {

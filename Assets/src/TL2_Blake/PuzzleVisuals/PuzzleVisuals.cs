@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 [RequireComponent(typeof(SpriteRenderer))]
@@ -62,5 +63,15 @@ public class PuzzleVisual : MonoBehaviour
 
             spriteRenderer.enabled = !hazard.IsDisabled;
         }
+    }
+
+    public void ConfigureGateCollider(Vector2 size)
+    {
+        BoxCollider2D gateCollider = blockingCollider as BoxCollider2D;
+        if (gateCollider == null)
+            throw new InvalidOperationException(
+                "A generated gate visual requires a BoxCollider2D.");
+
+        gateCollider.size = size;
     }
 }

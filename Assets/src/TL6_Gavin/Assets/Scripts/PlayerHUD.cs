@@ -3,9 +3,6 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using System.Collections.Generic;
-#if UNITY_EDITOR
-using UnityEngine.InputSystem;
-#endif
 
 public class PlayerHUD : MonoBehaviour, IHud
 {
@@ -102,6 +99,9 @@ public class PlayerHUD : MonoBehaviour, IHud
         }
 
         coordinator.OnLevelEnded += HandleLevelEnded;
+        coordinator.OnLevelStarted += UpdateCheeseText;
+        if (coordinator.State == SessionState.Playing)
+            UpdateCheeseText();
     }
 
     private void OnDestroy()
@@ -110,7 +110,10 @@ public class PlayerHUD : MonoBehaviour, IHud
             playerMovement.InversionChanged -= HandleInversionChanged;
 
         if (coordinator != null)
+        {
             coordinator.OnLevelEnded -= HandleLevelEnded;
+            coordinator.OnLevelStarted -= UpdateCheeseText;
+        }
     }
 
     private void InitializeInversionTargets()
@@ -262,33 +265,8 @@ public class PlayerHUD : MonoBehaviour, IHud
             winPanel.SetActive(won && finalLevel);
     }
 
-#if UNITY_EDITOR
-    private void HandleCompletionPanelPreview()
-    {
-        Keyboard keyboard = Keyboard.current;
-        if (keyboard == null)
-            return;
-
-        if (keyboard.f8Key.wasPressedThisFrame)
-            ShowCompletionPanelPreview(nextLevelPanel, winPanel);
-        else if (keyboard.f9Key.wasPressedThisFrame)
-            ShowCompletionPanelPreview(winPanel, nextLevelPanel);
-    }
-
-    private static void ShowCompletionPanelPreview(GameObject panelToShow, GameObject panelToHide)
-    {
-        if (panelToHide != null)
-            panelToHide.SetActive(false);
-        if (panelToShow != null)
-            panelToShow.SetActive(true);
-    }
-#endif
-
     private void Update()
     {
-#if UNITY_EDITOR
-        HandleCompletionPanelPreview();
-#endif
         if (player == null)
             return;
 
@@ -342,7 +320,10 @@ public class PlayerHUD : MonoBehaviour, IHud
     {
         if (cheeseText != null)
         {
-            cheeseText.text = "Cheese: " + cheeseCount + " / 5";
+            int totalCheese = coordinator != null && coordinator.CurrentLevelIndex > 0
+                ? coordinator.CurrentLevel.PuzzlesRequired
+                : 5;
+            cheeseText.text = "Cheese: " + cheeseCount + " / " + totalCheese;
         }
     }
 }

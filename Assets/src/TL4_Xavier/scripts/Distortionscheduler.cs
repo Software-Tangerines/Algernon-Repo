@@ -66,7 +66,9 @@ public class DistortionScheduler
         for (int i = chain.Count - 1; i >= 0; i--)
         {
             var fx = chain[i];
-            fx.Current = Mathf.MoveTowards(fx.Current, fx.Target, step);
+            fx.Current = fx.Id == DistortionID.Rotation
+                ? MoveTowardsCircular(fx.Current, fx.Target, step)
+                : Mathf.MoveTowards(fx.Current, fx.Target, step);
 
             if (removing[(int)fx.Id] && fx.Current <= 0f)
             {
@@ -74,6 +76,20 @@ public class DistortionScheduler
                 pipeline.Remove(fx.Id);
             }
         }
+    }
+
+    private static float MoveTowardsCircular(float current, float target, float maxDelta)
+    {
+        if (float.IsInfinity(maxDelta))
+            return target;
+        if (maxDelta <= 0f)
+            return current;
+
+        float delta = Mathf.Repeat(target - current + 0.5f, 1f) - 0.5f;
+        if (Mathf.Abs(delta) <= maxDelta)
+            return target;
+
+        return Mathf.Repeat(current + Mathf.Sign(delta) * maxDelta, 1f);
     }
 
     // ---- Direct commands ------------------------------------------------

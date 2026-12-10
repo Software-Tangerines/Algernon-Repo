@@ -346,8 +346,6 @@ MonoBehaviour:
   width: 30
   height: 20
   difficulty: 3
-  reserveCount: 4
-  reserveSpacing: 4
 --- !u!1001 &887704817
 PrefabInstance:
   m_ObjectHideFlags: 0

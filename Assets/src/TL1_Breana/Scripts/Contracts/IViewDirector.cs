@@ -10,9 +10,13 @@ public interface IViewDirector
     /// <param name="target">Transform to follow.</param>
     void BindFollowTarget(Transform target);
 
-    /// <summary>Fits the whole maze in view. Not called yet; waiting on the maze (F2).</summary>
+    /// <summary>Fits the maze in view and initializes its world-space fog grid.</summary>
     /// <param name="mazeBounds">World-space bounds of the maze.</param>
     void FrameMaze(Bounds mazeBounds);
+
+    /// <summary>Initializes the world-space fog grid without changing the camera framing.</summary>
+    /// <param name="mazeBounds">World-space bounds of the maze.</param>
+    void InitializeMazeFog(Bounds mazeBounds);
 
     /// <summary>Removes every active visual distortion.</summary>
     void ClearDistortions();

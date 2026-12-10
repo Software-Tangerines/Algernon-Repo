@@ -17,6 +17,7 @@ What it does each frame (LateUpdate, so it runs after the player has moved):
 Public calls for other features (all safe: bad input is logged, never thrown):
   BindFollowTarget(Transform)          F1: what the camera follows (the mouse from F7)
   FrameMaze(Bounds)                    F1: fit the whole maze on screen at level start (bounds from F2)
+  InitializeMazeFog(Bounds)            F1: initialize fog without changing the camera framing
   LoadSchedule(int levelIndex)         F1: load that level's distortion schedule (pending F1 agreement)
   ApplyDistortion(DistortionID, float) start or change a distortion, intensity 0..1, ramps over rampSeconds
   RemoveDistortion(DistortionID)       ramp a distortion back to 0, then remove it
@@ -52,12 +53,9 @@ public class ViewDirector : MonoBehaviour, IViewDirector
     [Tooltip("One schedule per level, indexed like F1's LevelCatalogue (stand-in for the D1 table).")]
     public List<LevelSchedule> levelSchedules = new List<LevelSchedule>();
 
-    [Tooltip("MVP only: load this level's schedule on Start so you can watch it play. -1 = don't auto-load (use this once F1 calls LoadSchedule).")]
-    public int autoStartLevel = -1;
-
     [Header("Fog of war")]
     [Tooltip("Cells around the mouse that get revealed (Euclidean distance). Clamped to [0,50]")]
-    public float visionRadius = 3f;
+    public float visionRadius = 4f;
 
     [Tooltip("Sorting layer for the fog sprite. Leave empty = the topmost sorting layer, so the fog covers walls, items and the mouse.")]
     public string fogSortingLayer = "";
@@ -66,8 +64,6 @@ public class ViewDirector : MonoBehaviour, IViewDirector
     [Header("Minimap")]
     [Tooltip("Mirror and rotate the minimap like the main view.")]
     public bool minimapDistorted = true;
-    [Tooltip("Debug: draw the minimap in the top-right corner until the HUD shows it.")]
-    public bool showMinimapDebug = false;
 
     [Header("Desaturation")]
     [Tooltip("Drag in Hidden/F5/Desaturate so builds include the shader.")]
@@ -78,7 +74,7 @@ public class ViewDirector : MonoBehaviour, IViewDirector
     public event Action<bool> BlackoutChanged;
     public event Action<float> ExplorationChanged;
 
-    // 256 x 256 picture of the explored cells (null until FrameMaze). F1/F6 show it in the HUD.
+    // 256 x 256 picture of the explored cells (null until maze fog is initialized). F1/F6 show it in the HUD.
     public Texture Minimap => minimap?.Texture;
 
     // The final state of the last rendered frame. Handy for debugging and tests.
@@ -92,7 +88,7 @@ public class ViewDirector : MonoBehaviour, IViewDirector
     private bool paused;                   // set by SetPaused; true = time stands still for F5
     private int currentLevelIndex = -1;    // last LoadSchedule index, stored in snapshots
 
-    // fog + minimap(created by FrameMaze, sized to maze)
+    // fog + minimap (sized to maze)
     private FogGrid fog;
     private FogOverlay fogOverlay;
     private bool revealAll;
@@ -153,11 +149,6 @@ public class ViewDirector : MonoBehaviour, IViewDirector
     }
 
 
-    void Start()
-    {
-        if (autoStartLevel >= 0) LoadSchedule(autoStartLevel);
-    }
-
     // ---------- Camera (IViewDirector) ----------
 
     // Follow this Transform (normally the mouse). null = stop following and hold still.
@@ -172,6 +163,22 @@ public class ViewDirector : MonoBehaviour, IViewDirector
         rig.FixedOrthoSize = fixedZoom;
         if(!rig.Frame(mazeBounds, cam.aspect)) return; // invalid camera and fog unchanged
 
+        CreateMazeFog(mazeBounds);
+    }
+
+    public void InitializeMazeFog(Bounds mazeBounds)
+    {
+        if (!IsValidFogBounds(mazeBounds))
+        {
+            Debug.LogError($"[F5] InitializeMazeFog rejected invalid bounds: {mazeBounds}.");
+            return;
+        }
+
+        CreateMazeFog(mazeBounds);
+    }
+
+    private void CreateMazeFog(Bounds mazeBounds)
+    {
         int w = Mathf.CeilToInt(mazeBounds.size.x);
         int h = Mathf.CeilToInt(mazeBounds.size.y);
         //bound.min is the outer edge of cell (0,0) its centre is half a cell in
@@ -182,6 +189,16 @@ public class ViewDirector : MonoBehaviour, IViewDirector
         if (minimap == null) minimap = new MinimapRenderer();
         fogDirty = true;
     }
+
+    private static bool IsValidFogBounds(Bounds mazeBounds)
+    {
+        Vector3 size = mazeBounds.size;
+        Vector3 center = mazeBounds.center;
+        return IsFinite(size.x) && IsFinite(size.y) && size.x > 0f && size.y > 0f
+            && IsFinite(center.x) && IsFinite(center.y);
+    }
+
+    private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 
     // Unity draws sorting layers in list order (Project Settings > Tags and Layers), so the last one is on top.
     // Empty or unknown name = topmost layer, so the fog stays above the maze even if the team adds layers.
@@ -398,22 +415,4 @@ public class ViewDirector : MonoBehaviour, IViewDirector
         else Graphics.Blit(src, dst);
     }
 
-    // Temporary: shows the minimap in the top-right corner until the HUD displays it.
-    // Unity calls OnGUI by itself every frame; don't call it from code.
-    void OnGUI()
-    {
-        if (!showMinimapDebug || Minimap == null) return;
-        const float size = 160f;
-        GUI.DrawTexture(new Rect(Screen.width - size - 10f, 10f, size, size), Minimap);
-    }
-
-    // Right-click the component in the Inspector (Play Mode) to try each effect by hand.
-    [ContextMenu("Test/Rotate 45°")]   void TestRotate()   => ApplyDistortion(DistortionID.Rotation, 0.125f);
-    [ContextMenu("Test/Mirror")]       void TestMirror()   => ApplyDistortion(DistortionID.Mirror, 1f);
-    [ContextMenu("Test/Desaturate")]   void TestDesat()    => ApplyDistortion(DistortionID.Desaturation, 1f);
-    [ContextMenu("Test/Blackout")]     void TestBlackout() => ApplyDistortion(DistortionID.Blackout, 1f);
-    [ContextMenu("Test/Fog")]          void TestFog()      => ApplyDistortion(DistortionID.Fog, 1f);
-    [ContextMenu("Test/Reveal all")]   void TestReveal()   => RevealAll(!revealAll);
-    [ContextMenu("Test/Shake")]        void TestShake()    => Shake(0.5f, 1f);
-    [ContextMenu("Test/Clear all")]    void TestClear()    => ClearDistortions();
 }

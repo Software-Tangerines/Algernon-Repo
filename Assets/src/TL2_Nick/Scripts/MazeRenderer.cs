@@ -5,10 +5,9 @@ namespace Algernon.Maze {
 
 public class MazeRenderer {
 
+    private readonly Tile[] tiles = new Tile[16];
 
     public void Build(MazeData maze, Tilemap tilemap, Sprite[] sprites) {
-
-        Tile[] tiles = new Tile[16];
 
         tilemap.ClearAllTiles();
 
@@ -20,6 +19,7 @@ public class MazeRenderer {
                 if (tiles[wallMask] == null) {
                     var tilex = ScriptableObject.CreateInstance<Tile>();
                     tilex.sprite = sprites[wallMask];
+                    tilex.colliderType = Tile.ColliderType.Sprite;
                     tiles[wallMask] = tilex;
                 }
 

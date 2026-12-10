@@ -94,8 +94,7 @@ public class GameCoordinator : MonoBehaviour
     // Update is called once per frame
     private void Update()
     {
-        // Runs before the guard so the keys also work in Lost/Won
-        HandleDebugKeys();
+        HandlePauseKey();
 
         // 1. Only run while Playing (this is also what freezes everything while Paused)
         if (State != SessionState.Playing)
@@ -170,6 +169,28 @@ public class GameCoordinator : MonoBehaviour
         FindFeatures();
 
         currentLevel = catalogue.Resolve(currentLevelIndex);
+        if (currentLevelIndex > 0)
+        {
+            int generationSeed = Guid.NewGuid().GetHashCode();
+            IGeneratedMaze generatedMaze = maze as IGeneratedMaze;
+            if (generatedMaze == null)
+            {
+                Debug.LogError("BeginLevel: generated maze feature is required for levels 2 and 3.");
+                return;
+            }
+
+            generatedMaze.Generate(currentLevel, currentLevelIndex + 1, generationSeed);
+
+            ILevelPuzzleSetup puzzleSetup = puzzles as ILevelPuzzleSetup;
+            if (puzzleSetup == null)
+            {
+                Debug.LogError("BeginLevel: randomized puzzle setup is required for levels 2 and 3.");
+                return;
+            }
+
+            puzzleSetup.ConfigureForLevel(currentLevel, maze, generationSeed);
+        }
+
         Debug.Log($"Level {currentLevelIndex +1} of {catalogue.Count} started: " +
             $"{currentLevel.MazeWidth}x{currentLevel.MazeHeight} maze, " +
             $"{currentLevel.TimeLimitSeconds}s, {currentLevel.PuzzlesRequired} cheese");
@@ -188,8 +209,32 @@ public class GameCoordinator : MonoBehaviour
             view.BindFollowTarget(playerComponent.transform);
         }
 
+        if (currentLevelIndex == 2)
+            view.InitializeMazeFog(GetMazeBounds(maze, currentLevel));
+
         sessionMachine.TransitionTo(SessionState.Playing);
         OnLevelStarted?.Invoke();
+    }
+
+    private static Bounds GetMazeBounds(IMazeQuery maze, LevelConfig level)
+    {
+        Vector3 firstCellCenter = maze.CellToWorld(Vector2Int.zero);
+        Vector3 cellStepX = maze.CellToWorld(Vector2Int.right) - firstCellCenter;
+        Vector3 cellStepY = maze.CellToWorld(Vector2Int.up) - firstCellCenter;
+        Vector3 halfCellX = cellStepX * 0.5f;
+        Vector3 halfCellY = cellStepY * 0.5f;
+
+        Bounds bounds = new Bounds(
+            firstCellCenter - halfCellX - halfCellY,
+            Vector3.zero);
+        bounds.Encapsulate(
+            firstCellCenter + cellStepX * (level.MazeWidth - 0.5f) - halfCellY);
+        bounds.Encapsulate(
+            firstCellCenter - halfCellX + cellStepY * (level.MazeHeight - 0.5f));
+        bounds.Encapsulate(
+            firstCellCenter + cellStepX * (level.MazeWidth - 0.5f) +
+            cellStepY * (level.MazeHeight - 0.5f));
+        return bounds;
     }
 
     /// <summary>Reloads the current level with a fresh timer, rules and features (→ LevelLoading → Playing).</summary>
@@ -399,25 +444,14 @@ public class GameCoordinator : MonoBehaviour
         return fallback;
     }
 
-    // TEMPORARY: Temporary function for testing out code
-    private void HandleDebugKeys()
+    private void HandlePauseKey()
     {
         if (Keyboard.current == null)
         {
             return;
         }
-        //All temporary to show features
-        if (Keyboard.current.rKey.wasPressedThisFrame)
-        {
-            RestartLevel();
-        }
-        if (Keyboard.current.mKey.wasPressedThisFrame)
-        {
-            AbortRun();
-        }
-        //pause is created by TL6
-        
-        if(Keyboard.current.escapeKey.wasPressedThisFrame)
+
+        if (Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             if(State == SessionState.Playing)
             {
@@ -429,7 +463,6 @@ public class GameCoordinator : MonoBehaviour
                 Pause(false);
             }
         }
-        
     }
 
     

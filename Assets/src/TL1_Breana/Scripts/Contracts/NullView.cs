@@ -12,6 +12,9 @@ public class NullView : IViewDirector
     public void FrameMaze(Bounds mazeBounds) { }
 
     /// <inheritdoc/>
+    public void InitializeMazeFog(Bounds mazeBounds) { }
+
+    /// <inheritdoc/>
     public void ClearDistortions() { }
 
     /// <inheritdoc/>

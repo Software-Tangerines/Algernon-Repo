@@ -1,8 +1,8 @@
 using UnityEngine;
 
 /// <summary>
-/// Stand-in for the maze (F2) until a real <see cref="IMazeQuery"/> exists.
-/// Spawn is (0, 0). ExitCell is temporarily (7, 2) to match the puzzle level's exit; revert once F2 is connected.
+/// Stand-in for the maze (F2) when no <see cref="IMazeQuery"/> exists in the scene.
+/// Spawn is (0, 0). ExitCell is (7, 2) to match the level-one test layout.
 /// </summary>
 public class NullMaze : IMazeQuery
 {
@@ -17,7 +17,7 @@ public class NullMaze : IMazeQuery
     /// <inheritdoc/>
     public Vector2Int SpawnCell => new Vector2Int(0, 0);
 
-    // Original: new Vector2Int(Size - 1, Size - 1). Temporarily changed to match Blake's exit cell.
+    // Keep the level-one test exit until the static layout is replaced.
     /// <inheritdoc/>
     public Vector2Int ExitCell => new Vector2Int(7, 2);
 

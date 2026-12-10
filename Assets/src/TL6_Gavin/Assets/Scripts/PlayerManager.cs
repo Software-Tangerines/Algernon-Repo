@@ -1,7 +1,5 @@
 using UnityEngine;
 using UnityEngine.Tilemaps;
-using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
 public class PlayerManager : MonoBehaviour, IPlayerCharacter
 {
@@ -50,29 +48,6 @@ public class PlayerManager : MonoBehaviour, IPlayerCharacter
     public HealthUI healthUI;
 
     
-
-private void Update()
-{
-    if (Keyboard.current == null || !controlsEnabled || data.currentState == PlayerState.Dead)
-        return;
-
-    if (Keyboard.current.pKey.wasPressedThisFrame)
-        SaveState();
-
-    if (Keyboard.current.oKey.wasPressedThisFrame)
-        LoadState();
-
-    if (Keyboard.current.hKey.wasPressedThisFrame)
-        TakeDamage(10);
-
-    if (Keyboard.current.fKey.wasPressedThisFrame)
-        SetFrozen(data.currentState != PlayerState.Frozen);
-
-    if (Keyboard.current.jKey.wasPressedThisFrame)
-        Heal(10);
-}
-
-
 
     private void Awake()
 {
@@ -173,10 +148,4 @@ public void Heal(int amount)
             : PlayerState.Alive;
     }
 
-    private void RestartScene()
-{
-    SceneManager.LoadScene(
-        SceneManager.GetActiveScene().buildIndex
-    );
-}
 }

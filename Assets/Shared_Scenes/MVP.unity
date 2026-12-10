@@ -3517,7 +3517,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.9921569, g: 0.43921572, b: 0.8313726, a: 1}
@@ -13503,7 +13503,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -13657,7 +13657,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 0.48235294}
@@ -13958,7 +13958,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -14378,7 +14378,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.5, g: 0.5, b: 0.5, a: 0.25}
@@ -14453,7 +14453,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -14591,7 +14591,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.1, g: 0.8, b: 0.2, a: 0.35}
@@ -14666,7 +14666,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -15827,6 +15827,9 @@ MonoBehaviour:
       id: 1
       intensity: 0.125
   - entries:
+    - startTime: 0
+      id: 2
+      intensity: 1
     - startTime: 10
       id: 1
       intensity: 0.125
@@ -15842,12 +15845,22 @@ MonoBehaviour:
     - startTime: 30
       id: 4
       intensity: 0
-  autoStartLevel: -1
-  visionRadius: 3
+    - startTime: 40
+      id: 1
+      intensity: 0.875
+    - startTime: 70
+      id: 1
+      intensity: 0.125
+    - startTime: 100
+      id: 1
+      intensity: 0.875
+    - startTime: 130
+      id: 1
+      intensity: 0.125
+  visionRadius: 4
   fogSortingLayer: 
   fogSortingOrder: 100
   minimapDistorted: 1
-  showMinimapDebug: 0
   desaturateShader: {fileID: 4800000, guid: cdb5c3e907a484ca28dd14d82eb35409, type: 3}
 --- !u!1 &1628465219
 GameObject:
@@ -16325,6 +16338,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1770252526}
   - component: {fileID: 1770252525}
+  - component: {fileID: 1770252527}
   m_Layer: 0
   m_Name: PuzzleTestLevel
   m_TagString: Untagged
@@ -16371,6 +16385,36 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1770252527
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1770252524}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e348f1b645846b98f42ce99de1b6bb1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GeneratedMaze
+  tilemap: {fileID: 200515708}
+  sprites:
+  - {fileID: -928267378, guid: 93335e6d5c4ad4a12ab1014e4e73a714, type: 3}
+  - {fileID: 204173587, guid: 93335e6d5c4ad4a12ab1014e4e73a714, type: 3}
+  - {fileID: -491841515, guid: 93335e6d5c4ad4a12ab1014e4e73a714, type: 3}
+  - {fileID: -4262717080225287769, guid: 93335e6d5c4ad4a12ab1014e4e73a714, type: 3}
+  - {fileID: -1600778389, guid: 93335e6d5c4ad4a12ab1014e4e73a714, type: 3}
+  - {fileID: 1563222467271588614, guid: 93335e6d5c4ad4a12ab1014e4e73a714, type: 3}
+  - {fileID: 1494466844409189867, guid: 93335e6d5c4ad4a12ab1014e4e73a714, type: 3}
+  - {fileID: 154321897, guid: 93335e6d5c4ad4a12ab1014e4e73a714, type: 3}
+  - {fileID: -3213758, guid: 93335e6d5c4ad4a12ab1014e4e73a714, type: 3}
+  - {fileID: 6112480865935064430, guid: 93335e6d5c4ad4a12ab1014e4e73a714, type: 3}
+  - {fileID: 1469523607, guid: 93335e6d5c4ad4a12ab1014e4e73a714, type: 3}
+  - {fileID: 818906418, guid: 93335e6d5c4ad4a12ab1014e4e73a714, type: 3}
+  - {fileID: 7159258695542914495, guid: 93335e6d5c4ad4a12ab1014e4e73a714, type: 3}
+  - {fileID: 53277815, guid: 93335e6d5c4ad4a12ab1014e4e73a714, type: 3}
+  - {fileID: -1859733777, guid: 93335e6d5c4ad4a12ab1014e4e73a714, type: 3}
+  - {fileID: -1600778389, guid: 93335e6d5c4ad4a12ab1014e4e73a714, type: 3}
 --- !u!1 &1824205253
 GameObject:
   m_ObjectHideFlags: 0
@@ -17028,7 +17072,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 51d20370b54862547873b3bb9801f9ba, type: 3}
   m_PlayOnAwake: 1
-  m_Volume: 0.479
+  m_Volume: 0.195
   m_Pitch: 1
   Loop: 0
   Mute: 0

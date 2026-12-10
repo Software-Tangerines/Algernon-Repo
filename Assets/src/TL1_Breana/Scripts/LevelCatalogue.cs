@@ -6,13 +6,13 @@ public class LevelCatalogue
 {
     private readonly List<LevelConfig> levels;
 
-    // Default level set used by the game (Task 4.3). Placeholder values: tune once F2-F4 are playable.
+    // Level 2 and 3 dimensions include the three-cell growth for generated mazes.
     public LevelCatalogue() : this(new[]
     {
         //              width height hazards  distortions                                      time  cheese
-        new LevelConfig(9,    9,     0.1f,    null,                                            90f,  3),
-        new LevelConfig(13,   13,    0.2f,    null,                                            120f, 5),
-        new LevelConfig(17,   17,    0.3f,    new[] { DistortionType.MirroredControls },       150f, 7),
+        new LevelConfig(9,    9,     0.1f,    null,                                            120f, 3),
+        new LevelConfig(16,   16,    0.2f,    null,                                            150f, 6),
+        new LevelConfig(20,   20,    0.3f,    new[] { DistortionType.MirroredControls },       210f, 7),
     })
     {
     }
